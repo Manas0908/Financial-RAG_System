@@ -90,3 +90,78 @@ Load documents → Chunk → Embed → Store → Retrieve → LLM → Answer.
 30. Questions to Research?
 Attention, Context Window, Cosine Similarity, Top-k, MMR, Hybrid Search, LoRA, QLoRA, Quantization, Re-ranking.
 
+# Chunking
+
+## What is Chunking?
+
+Chunking is the process of dividing a large document into smaller pieces before generating embeddings.
+
+---
+
+## Why is Chunking Required?
+
+Large Language Models cannot efficiently process very large documents due to context window limitations.
+
+Instead of processing the complete document, the RAG system retrieves only the relevant chunks.
+
+---
+
+## Chunk Size
+
+Chunk Size defines the maximum amount of text stored inside one chunk.
+
+Example:
+
+Chunk Size = 1000 characters
+
+---
+
+## Chunk Overlap
+
+Chunk Overlap repeats a small portion of text between consecutive chunks.
+
+Example:
+
+Chunk 1
+ABCDEFGHIJ
+
+Chunk 2
+FGHIJKLMNO
+
+The overlapping text helps preserve context.
+
+---
+
+## Why RecursiveCharacterTextSplitter?
+
+RecursiveCharacterTextSplitter attempts to split text at natural boundaries such as paragraphs, line breaks, and spaces instead of cutting words in the middle.
+
+---
+
+## Advantages
+
+- Preserves context
+- Faster retrieval
+- Better semantic search
+- Improved answer quality
+- Reduces hallucinations
+
+---
+
+## Our Configuration
+
+Chunk Size: 1000
+
+Chunk Overlap: 200
+
+Document:
+
+Apple 2025 Form 10-K
+
+Total Characters:
+
+276110
+
+Total Chunks:
+
+343

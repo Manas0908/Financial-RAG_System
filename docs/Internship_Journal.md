@@ -20,3 +20,11 @@
 - Learned PDF ingestion using PyPDF.
 - Successfully extracted text from Apple's 2025 Form 10-K.
 - Completed the first stage of the RAG pipeline.
+
+## Day 04
+
+Today's work focused on document chunking, which is a critical stage in the Retrieval-Augmented Generation (RAG) pipeline.
+
+Implemented Google Drive integration for persistent storage and extracted the complete Apple 2025 Form 10-K document. The extracted text consisted of 276,110 characters and was successfully divided into 343 chunks using LangChain's RecursiveCharacterTextSplitter with a chunk size of 1000 and chunk overlap of 200.
+
+Also resolved a LangChain version compatibility issue by migrating to the latest langchain_text_splitters package.
