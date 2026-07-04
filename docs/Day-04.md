@@ -1,149 +1,242 @@
-# Day 04 - Chunking Financial Documents
+# Day 04 - Building the Financial RAG Indexing Pipeline
 
 ## Date
 04 July 2026
 
 ---
 
-## Objective
+# Objective
 
-Today's objective was to understand and implement the chunking stage of the Retrieval-Augmented Generation (RAG) pipeline.
+Today's objective was to build the complete indexing pipeline of the Financial Retrieval-Augmented Generation (RAG) system.
 
-Instead of sending an entire financial report to an LLM, the document was divided into smaller meaningful chunks that can later be converted into embeddings and stored in a vector database.
+The focus was to move from understanding document chunking to creating a complete workflow that loads financial reports, generates embeddings, stores them in a vector database, and prepares the project for semantic retrieval.
 
 ---
 
-## Work Completed
+# Work Completed
 
-### Google Drive Setup
+## 1. Google Drive Setup
 
 - Created a permanent project structure in Google Drive.
-- Stored financial datasets in the RAG_Project folder.
+- Stored financial datasets inside the `RAG_Project` folder.
 - Mounted Google Drive in Google Colab.
-- Read files directly from Google Drive instead of uploading them every session.
+- Accessed files directly from Google Drive instead of uploading them each session.
 
 ---
 
-### PDF Loading
+## 2. PDF Loading
 
-- Loaded Apple's 2025 Form 10-K using PyPDF.
-- Successfully extracted text from all 80 pages.
-- Combined the extracted text into a single string.
+Loaded Apple's 2025 Form 10-K using **PyPDF**.
 
-Output:
+Successfully extracted text from all pages of the report.
 
-- Total Pages: 80
-- Total Characters Extracted: 276110
+### Results
 
----
-
-### Chunking
-
-Installed and used LangChain's RecursiveCharacterTextSplitter.
-
-Configuration:
-
-- Chunk Size: 1000
-- Chunk Overlap: 200
-
-Generated:
-
-- Total Chunks: 343
-
-Verified:
-
-- First Chunk Length: 991 characters
+- Total Pages: **80**
+- Total Characters Extracted: **276,110**
 
 ---
 
-## Challenges Faced
+## 3. Document Chunking
 
-Encountered a version compatibility issue.
+Implemented document chunking using LangChain's **RecursiveCharacterTextSplitter**.
 
-Older tutorials use:
+### Configuration
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+- Chunk Size: **1000**
+- Chunk Overlap: **200**
 
-Latest versions require:
+### Results
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-
-Resolved by installing the latest package and updating the import statement.
-
----
-
-## Concepts Learned
-
-- Why documents must be chunked before retrieval.
-- Importance of chunk size.
-- Importance of chunk overlap.
-- Why LLMs should not process entire documents.
-- RecursiveCharacterTextSplitter creates context-preserving chunks.
-- Chunk overlap prevents important information from being split incorrectly.
+- Total Chunks Generated: **343**
+- First Chunk Length: **991 characters**
 
 ---
 
-## Progress in RAG Pipeline
+## 4. Embedding Generation
 
-✅ Read PDF
+Generated semantic vector embeddings for every document chunk.
 
-✅ Extract Text
+### Model Used
 
-✅ Chunk Text
+- **all-MiniLM-L6-v2**
 
-⬜ Generate Embeddings
+### Results
 
-⬜ Store in ChromaDB
-
-⬜ Semantic Retrieval
-
-⬜ Connect Local LLM
-
----
-
-## Next Steps
-
-- Generate embeddings for every chunk.
-- Store embeddings inside ChromaDB.
-- Perform semantic search.
-- Move production-ready code into the Finalyze project.
-- 
-## Embedding Generation
-
-Generated vector embeddings for every document chunk using the Sentence Transformers model:
-
-Model Used:
-- all-MiniLM-L6-v2
-
-Results:
-
-- Total Chunks: 343
-- Total Embeddings: 343
-- Embedding Dimension: 384
+- Total Chunks: **343**
+- Total Embeddings: **343**
+- Embedding Dimension: **384**
 
 ### Learning
 
-Embeddings convert natural language into numerical vectors that preserve semantic meaning.
+Embeddings convert natural language into numerical vectors while preserving semantic meaning.
 
-These vectors enable semantic similarity search, allowing the system to retrieve relevant information even when different words with similar meanings are used.
+These vectors allow the system to retrieve relevant information based on meaning instead of exact keyword matching.
 
-## Vector Database & Semantic Search
+---
 
-Implemented a ChromaDB vector database.
+## 5. Vector Database (ChromaDB)
+
+Implemented a persistent ChromaDB vector database.
 
 Stored:
 
 - 343 document chunks
-- 343 embeddings
+- 343 embedding vectors
 
-Performed semantic retrieval using a natural language query.
+Successfully created the first local vector database for the Financial RAG project.
 
-Example Query:
+---
 
-"What was Apple's total revenue?"
+## 6. Semantic Retrieval
+
+Performed semantic search using ChromaDB.
+
+### Example Query
+
+> **"What was Apple's total revenue?"**
 
 The system successfully retrieved the three most semantically similar document chunks.
 
-Observation:
+### Observation
 
-The retrieved chunks were related to Apple's financial statements but did not always contain the exact revenue value. This highlights the importance of selecting appropriate embedding models and tuning retrieval parameters for financial documents.
+The retrieved chunks were financially relevant but did not always contain the exact revenue value.
+
+This demonstrated that retrieval quality depends on:
+
+- Embedding model selection
+- Chunk size
+- Chunk overlap
+- Retrieval strategy
+
+These parameters will be evaluated further during model comparison.
+
+---
+
+## 7. Local Project Migration
+
+Migrated the prototype from Google Colab to the local **Finalyze** project.
+
+Created a modular project structure with reusable Python modules.
+
+Implemented and tested:
+
+- `pdf_loader.py`
+- `chunker.py`
+- `embeddings.py`
+- `vectordb.py`
+- `build_database.py`
+
+Successfully built a persistent local ChromaDB database containing all document embeddings.
+
+---
+
+# Challenges Faced
+
+### LangChain Version Compatibility
+
+Older tutorials used:
+
+```python
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+```
+
+Latest versions require:
+
+```python
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+```
+
+Resolved by installing the updated package and modifying the import statement.
+
+---
+
+### Local Environment Setup
+
+Configured a Python virtual environment for the project.
+
+Resolved dependency installation and package import issues while migrating from Google Colab to the local development environment.
+
+---
+
+# Concepts Learned
+
+Today I learned:
+
+- Why financial documents must be chunked before retrieval.
+- Importance of chunk size and chunk overlap.
+- Why LLMs should not process entire documents directly.
+- How RecursiveCharacterTextSplitter preserves context.
+- How sentence embeddings represent semantic meaning.
+- Difference between keyword search and semantic search.
+- How ChromaDB stores vector embeddings.
+- Difference between temporary in-memory storage and persistent vector databases.
+- Importance of modular software architecture for AI applications.
+
+---
+
+# Progress in RAG Pipeline
+
+✅ Load Financial PDF
+
+✅ Extract Text
+
+✅ Chunk Document
+
+✅ Generate Embeddings
+
+✅ Store Embeddings in ChromaDB
+
+✅ Build Local Vector Database
+
+✅ Perform Semantic Retrieval
+
+⬜ Connect Local LLM (Ollama)
+
+⬜ Generate Final Responses
+
+---
+
+# Project Status
+
+Current pipeline:
+
+Financial Report (PDF)
+
+↓
+
+PDF Loading
+
+↓
+
+Text Extraction
+
+↓
+
+Document Chunking
+
+↓
+
+Embedding Generation
+
+↓
+
+ChromaDB Storage
+
+↓
+
+Semantic Retrieval
+
+The indexing phase of the Financial RAG system has been successfully completed.
+
+---
+
+# Next Steps
+
+- Integrate a local LLM using Ollama.
+- Implement `retriever.py`.
+- Implement `llm.py`.
+- Connect the retrieval and generation pipeline.
+- Build `rag.py`.
+- Create `main.py` for user interaction.
+- Compare different open-source LLMs for financial question answering.
