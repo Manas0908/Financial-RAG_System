@@ -87,8 +87,8 @@ LLMs specialized for financial analysis and finance-related tasks.
 29. What is the RAG Pipeline?
 Load documents → Chunk → Embed → Store → Retrieve → LLM → Answer.
 
-30. Questions to Research?
-Attention, Context Window, Cosine Similarity, Top-k, MMR, Hybrid Search, LoRA, QLoRA, Quantization, Re-ranking.
+30. Researched Concepts:
+Attention, Context Window, Cosine Similarity, Top-k, MMR, Hybrid Search, LoRA, QLoRA, Quantization, Re-ranking. Detailed notes on these concepts have been added at the end of this document.
 
 # Chunking
 
@@ -165,3 +165,70 @@ Total Characters:
 Total Chunks:
 
 343
+
+---
+
+# Retrieval & Generation Concepts
+
+## Attention
+
+The mechanism in Transformer architectures that allows the model to dynamically focus on different parts of the input text when processing and generating language. It computes soft weights between tokens to understand their contextual relationship, regardless of their distance in the text.
+
+---
+
+## Context Window
+
+The maximum number of tokens (words, subwords, or characters) that a Large Language Model can accept and process in a single prompt and generation cycle. If a prompt exceeds the context window, the model will lose older or trailing context, resulting in incomplete or inaccurate generation.
+
+---
+
+## Cosine Similarity
+
+A mathematical metric used to determine how similar two vectors (such as document chunk embeddings and a query embedding) are in a multi-dimensional space. It measures the cosine of the angle between them:
+- **1.0:** The vectors point in the identical direction (highly similar).
+- **0.0:** The vectors are orthogonal (no similarity).
+- **-1.0:** The vectors point in opposite directions.
+
+---
+
+## Top-K Retrieval
+
+A search parameter that specifies the number (`k`) of most semantically relevant document chunks to retrieve from the vector database for a given user query. In our Day 05 testing, increasing `k` from Top-5 to Top-10 helped retrieve the correct context sections for complex financial questions.
+
+---
+
+## Maximal Marginal Relevance (MMR)
+
+A retrieval technique that balances semantic relevance with document diversity. Instead of returning the absolute top-K most similar chunks (which might contain redundant information), MMR retrieves a diverse set of chunks to give the LLM a broader range of unique information.
+
+---
+
+## Hybrid Search
+
+A search strategy that combines traditional keyword-based search (such as **BM25**) with dense vector-based semantic search. By merging these scores, the system benefits from both exact word matching (ideal for product codes, dates, and strict numbers) and conceptual semantic matching.
+
+---
+
+# Model Optimization & Fine-Tuning
+
+## Quantization
+
+A process that reduces the numerical precision of a model's weights (e.g., converting them from 16-bit floating-point numbers `FP16` to 8-bit `INT8` or 4-bit `INT4` integers). This significantly decreases the model's disk and memory (VRAM) footprint, enabling large models to run on consumer hardware (such as local laptops) with minimal loss in accuracy.
+
+---
+
+## Low-Rank Adaptation (LoRA)
+
+A Parameter-Efficient Fine-Tuning (PEFT) technique. Instead of updating all billions of parameters in a base model during training, LoRA freezes the original weights and inserts small, trainable rank-decomposition matrices into the network layers. This reduces training times and resource requirements.
+
+---
+
+## Quantized Low-Rank Adaptation (QLoRA)
+
+An extension of LoRA where the base model is quantized to 4-bit precision first, and training updates are backpropagated through the low-rank adaptation matrices. This allows high-quality fine-tuning of large models on single consumer-grade GPUs.
+
+---
+
+## Re-ranking
+
+A two-stage retrieval technique. In the first stage, a fast, lightweight retriever (bi-encoder) pulls a larger number of candidate chunks (e.g., top-50). In the second stage, a more powerful but computationally heavier model (cross-encoder re-ranker) recalculates the similarity scores of those candidate chunks and re-orders them to ensure the most relevant chunks are at the top.
